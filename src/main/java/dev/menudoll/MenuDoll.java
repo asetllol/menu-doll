@@ -15,7 +15,10 @@ import org.joml.Vector3f;
  * (doing the same thing the InventoryScreen does for the model in the inventory).
  */
 public final class MenuDoll {
-
+    private static final float REF_BASE_Y = 540f * 0.55f;
+    private static final float REF_BUTTON_SHIFT = 540f * 0.25f;
+    private static final float ANCHOR_CONSTANT_Y = REF_BASE_Y - REF_BUTTON_SHIFT; // 162.0f
+    private static final float REF_SIDE_WIDTH = 380f;
     private static volatile PlayerSkin skin;
     private static boolean requested;
 
@@ -40,15 +43,19 @@ public final class MenuDoll {
             regionWidth = Math.max(width - regionLeft, 40f);
             cx = regionLeft + regionWidth / 2f;
         }
-        float cy = height * 0.55f;
+        float cy = ANCHOR_CONSTANT_Y + height * 0.25f + cfg.offsetY;
+        float offsetXScale = Math.min(regionWidth / REF_SIDE_WIDTH, 1f);
+        cx += cfg.offsetX * offsetXScale;
 
-        // The size is in interface units (like for buttons), so it scales along with the GUI scale.
-        // Then, the multiplier from the config is applied.
-        float size = Math.min(60f, Math.min(height * 0.3f, regionWidth * 0.55f)) * cfg.scale;
+        float baseSize = Math.min(60f, Math.min(regionWidth * 0.55f, height * 0.42f));
+        float targetSize = baseSize * cfg.scale;
 
-        // Offset from the config.
-        cx += cfg.offsetX;
-        cy += cfg.offsetY;
+        float topPadding = cfg.showName ? 18f : 4f;
+        float bottomPadding = 16f;
+        float maxSizeTop = (cy - topPadding) / 0.9f;
+        float maxSizeBottom = (height - bottomPadding - cy) / 0.9f;
+        float maxFitSize = Math.max(10f, Math.min(maxSizeTop, maxSizeBottom));
+        float size = Math.min(targetSize, maxFitSize);
 
         // Turning towards the cursor: uses the same formulas as the vanilla inventory doll.
         float dist = Math.max(size * 1.5f, 1f);
@@ -92,6 +99,8 @@ public final class MenuDoll {
             int textW = font.width(name);
             int tx = Math.round(cx - textW / 2f);
             int ty = Math.round(cy - size * 0.9f) - 16;     // above the top of the doll's head
+            tx = Math.max(3, Math.min(tx, Math.max(3, width - textW - 3)));
+            ty = Math.max(2, Math.min(ty, Math.max(2, height - font.lineHeight - 2)));
             int alpha = Math.round(cfg.nameBackgroundOpacity * 255f);
             g.fill(tx - 3, ty - 2, tx + textW + 3, ty + font.lineHeight + 1, alpha << 24);
             g.text(font, name, tx, ty, 0xFFFFFFFF);
