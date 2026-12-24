@@ -15,9 +15,9 @@ import org.joml.Vector3f;
  * (doing the same thing the InventoryScreen does for the model in the inventory).
  */
 public final class MenuDoll {
-    private static final float REF_BASE_Y = 540f * 0.55f;
-    private static final float REF_BUTTON_SHIFT = 540f * 0.25f;
-    private static final float ANCHOR_CONSTANT_Y = REF_BASE_Y - REF_BUTTON_SHIFT; // 162.0f
+    // Default anchors centered on the button blocks at offsetY = 0 (for both fullscreen and windowed).
+    private static final float TITLE_ANCHOR_Y = 112f;
+    private static final float PAUSE_ANCHOR_Y = 68f;
     private static final float REF_SIDE_WIDTH = 380f;
     private static volatile PlayerSkin skin;
     private static boolean requested;
@@ -43,7 +43,8 @@ public final class MenuDoll {
             regionWidth = Math.max(width - regionLeft, 40f);
             cx = regionLeft + regionWidth / 2f;
         }
-        float cy = ANCHOR_CONSTANT_Y + height * 0.25f + cfg.offsetY;
+        float anchorY = (cfg == MenuDollConfig.get().pause) ? PAUSE_ANCHOR_Y : TITLE_ANCHOR_Y;
+        float cy = anchorY + height * 0.25f + cfg.offsetY;
         float offsetXScale = Math.min(regionWidth / REF_SIDE_WIDTH, 1f);
         cx += cfg.offsetX * offsetXScale;
 
